@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Bank Stock Assistant</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #22c55e11, #020617 60%);
+      color: #e5e7eb;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1280px;
+      background: #020617;
+      border-radius: 24px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      overflow: hidden;
+    }
+
+    header {
+      padding: 16px 24px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: radial-gradient(circle at top right, #22c55e22, transparent 60%);
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    header h1 span.logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, #22c55e, #15803d);
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.7);
+    }
+
+    .subtitle {
+      font-size: 0.8rem;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.08);
+      color: #22c55e;
+      border: 1px solid rgba(34, 197, 94, 0.6);
+      white-space: nowrap;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1.6fr) 330px;
+      min-height: 540px;
+    }
+
+    .panel-left,
+    .panel-center,
+    .panel-right {
+      padding: 16px;
+      border-inline-end: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .panel-right {
+      border-inline-end: none;
+    }
+
+    .panel-left {
+      background: radial-gradient(circle at bottom left, #0ea5e922, transparent 60%);
+    }
+
+    .panel-center {
+      background: radial-gradient(circle at top, #22c55e18, transparent 60%);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-right {
+      background: radial-gradient(circle at bottom right, #22c55e18, transparent 60%);
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+
+    .section-caption {
+      font-size: 0.75rem;
+      color: #9ca3af;
+      margin-bottom: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      color: #cbd5f5;
+    }
+
+    .field input,
+    .field select {
+      background: #020617;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      color: #e5e7eb;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: #22c55e;
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.4);
+    }
+
+    .field-inline {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .field-inline label {
+      font-size: 0.75rem;
+      color: #9ca3af;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .field-inline input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      accent-color: #22c55e;
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 4px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: none;
+      font-size: 0.8rem;
+      cursor: pointer;
+      background: linear-gradient(to left, #22c55e, #16a34a);
+      color: #f9fafb;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 10px 25px rgba(22, 163, 74, 0.4);
+      transition: transform 0.1s, box-shadow 0.1s, filter 0.1s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 30px rgba(22, 163, 74, 0.6);
+      filter: brightness(1.05);
+    }
+
+    .stocks-list {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 320px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .stock-item {
+      padding: 8px 10px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: rgba(15, 23, 42, 0.9);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .stock-item:hover {
+      background: rgba(30, 64, 175, 0.7);
+      border-color: #60a5fa;
+      transform: translateY(-1px);
+    }
+
+    .stock-item.active {
+      border-color: #22c55e;
+      background: rgba(22, 163, 74, 0.18);
+    }
+
+    .stock-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stock-symbol {
+      font-weight: 600;
+    }
+
+    .stock-name {
+      font-size: 0.75rem;
+      color: #9ca3af;
+    }
+
+    .stock-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .chip {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .chip.up {
+      border-color: #22c55e;
+      color: #22c55e;
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .chip.down {
+      border-color: #ef4444;
+      color: #f97373;
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .chip.stable {
+      border-color: #eab308;
+      color: #facc15;
+      background: rgba(234, 179, 8, 0.08);
+    }
+
+    .chip-priority {
+      border-color: #f97316;
+      color: #fed7aa;
+      background: rgba(248, 171, 96, 0.08);
+    }
+
+    .chat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+    }
+
+    .chat-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-pill {
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: rgba(15, 23, 42, 0.9);
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      color: #e5e7eb;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-pill span {
+      font-size: 0.85rem;
+    }
+
+    .chat-box {
+      flex: 1;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.95);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      min-height: 260px;
+      max-height: 360px;
+    }
+
+    .msg {
+      max-width: 90%;
+      padding: 8px 10px;
+      border-radius: 14px;
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+      background: rgba(30, 64, 175, 0.9);
+      border-bottom-right-radius: 2px;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: rgba(22, 163, 74, 0.9);
+      border-bottom-left-radius: 2px;
+    }
+
+    .msg-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+      font-size: 0.78rem;
+    }
+
+    .msg-meta {
+      margin-top: 4px;
+      font-size: 0.7rem;
+      opacity: 0.8;
+    }
+
+    .chat-input {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chat-input input {
+      flex: 1;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: #020617;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      color: #e5e7eb;
+      outline: none;
+    }
+
+    .chat-input input:focus {
+      border-color: #22c55e;
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.4);
+    }
+
+    .btn-ghost {
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: transparent;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      color: #e5e7eb;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      margin-bottom: 10px;
+    }
+
+    .card h3 {
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card h3 span.emoji {
+      font-size: 1rem;
+    }
+
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 4px;
+    }
+
+    .metric-label {
+      color: #9ca3af;
+    }
+
+    .metric-value-strong {
+      font-weight: 600;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      margin-right: 4px;
+      margin-top: 4px;
+    }
+
+    .tag.good {
+      border-color: #22c55e;
+      color: #bbf7d0;
+    }
+
+    .tag.mid {
+      border-color: #f97316;
+      color: #fed7aa;
+    }
+
+    .tag.bad {
+      border-color: #ef4444;
+      color: #fecaca;
+    }
+
+    .notifications {
+      margin-top: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 4px;
+    }
+
+    .notification {
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      font-size: 0.75rem;
+    }
+
+    .notification-title {
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .notification-time {
+      font-size: 0.7rem;
+      color: #9ca3af;
+      margin-top: 2px;
+    }
+
+    .chart-wrapper {
+      margin-top: 6px;
+      border-radius: 12px;
+      background: radial-gradient(circle at top, #0f172a, #020617);
+      padding: 8px;
+      border: 1px solid rgba(51, 65, 85, 0.9);
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: #9ca3af;
+      margin-bottom: 4px;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.7rem;
+    }
+
+    .legend-pill {
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+    }
+
+    #priceChart {
+      width: 100%;
+      height: 120px;
+      display: block;
+    }
+
+    .reasons-list {
+      margin-top: 6px;
+      list-style: none;
+      font-size: 0.76rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .reasons-list li::before {
+      content: "• ";
+      color: #22c55e;
+    }
+
+    .daily-summary-box {
+      margin-top: 6px;
+      font-size: 0.76rem;
+      color: #e5e7eb;
+      line-height: 1.5;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .daily-summary-box p + p {
+      margin-top: 4px;
+    }
+
+    @media (max-width: 1080px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .panel-left,
+      .panel-center,
+      .panel-right {
+        border-inline-end: none;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+      }
+      .panel-right {
+        border-bottom: none;
+      }
+      .badge {
+        white-space: normal;
+      }
+    }
+
+    @media (max-width: 640px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .chat-input {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .btn-ghost {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1><span class="logo">💹</span>Bank Stock Assistant</h1>
+        <p class="subtitle">
+          Smart in-bank investing bot – tracks your positions, reads the chart for you, and explains moves in plain language.
+        </p>
+      </div>
+      <span class="badge">Simulation only – ready to connect to real bank data later</span>
+    </header>
+
+    <main class="layout">
+      <!-- LEFT: PORTFOLIO & PREFERENCES -->
+      <section class="panel-left">
+        <h2 class="section-title">Client Portfolio</h2>
+        <p class="section-caption">
+          Add the stocks your client owns and mark which ones have priority for breaking news and urgent alerts.
+        </p>
+
+        <div class="field">
+          <label for="companyInput">Company name</label>
+          <input id="companyInput" type="text" placeholder="e.g. Aramco, SABIC" />
+        </div>
+        <div class="field">
+          <label for="tickerInput">Ticker</label>
+          <input id="tickerInput" type="text" placeholder="e.g. 2222" />
+        </div>
+
+        <div class="field-inline">
+          <label>
+            <input id="priorityInput" type="checkbox" />
+            ⭐ Priority news (send urgent media / war / disaster alerts)
+          </label>
+        </div>
+
+        <div class="field">
+          <label for="alertLevelSelect">Alert sensitivity</label>
+          <select id="alertLevelSelect">
+            <option value="high">High – alert on most moves</option>
+            <option value="medium" selected>Medium – major moves & news</option>
+            <option value="low">Low – only big changes</option>
+          </select>
+        </div>
+
+        <button id="addStockBtn" class="btn-primary">
+          ➕ Add stock to watchlist
+        </button>
+
+        <p class="section-caption" style="margin-top:14px;">Tracked stocks</p>
+        <div id="stocksList" class="stocks-list"></div>
+      </section>
+
+      <!-- CENTER: CHAT / EXPLANATIONS -->
+      <section class="panel-center">
+        <div class="chat-header">
+          <div>
+            <h2 class="section-title">Chat with assistant</h2>
+            <p class="section-caption">
+              Ask about movement, liquidity, chart levels, media impact, or request a full daily summary.
+            </p>
+          </div>
+          <div class="chat-controls">
+            <button id="dailySummaryBtn" class="btn-pill" title="Generate simulated end-of-day report">
+              <span>📅</span> Daily summary
+            </button>
+            <div class="status">
+              <span class="status-dot"></span>
+              <span>Online</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="chatBox" class="chat-box"></div>
+
+        <div class="chat-input">
+          <input
+            id="userInput"
+            type="text"
+            placeholder="Ask: Why did Aramco drop today? When was the last time it reached this price? Explain the chart..."
+          />
+          <button id="sendBtn" class="btn-ghost">
+            ➤ Send
+          </button>
+        </div>
+      </section>
+
+      <!-- RIGHT: INSIGHTS, CHART & ALERTS -->
+      <section class="panel-right">
+        <div class="card">
+          <h3><span class="emoji">📊</span> Selected stock overview</h3>
+          <div class="metric-row">
+            <span class="metric-label">Company</span>
+            <span id="detailCompany">-</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-label">Ticker</span>
+            <span id="detailTicker">-</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-label">Movement</span>
+            <span id="detailMovement">-</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-label">Liquidity</span>
+            <span id="detailLiquidity">-</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-label">Last big high</span>
+            <span id="detailLastHigh">-</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-label">Last big low</span>
+            <span id="detailLastLow">-</span>
+          </div>
+
+          <div style="margin-top:6px;">
+            <span class="metric-label">Latest news & headlines:</span>
+            <p id="detailNews" style="margin-top:4px;">-</p>
+          </div>
+
+          <div style="margin-top:6px;">
+            <span class="metric-label">Sentiment:</span>
+            <div id="detailSentimentTags"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3><span class="emoji">📈</span> Price chart (simulated)</h3>
+          <div class="chart-wrapper">
+            <div class="chart-header">
+              <span id="chartRangeLabel">Intraday moves</span>
+              <div class="chart-legend">
+                <span class="legend-pill">Price</span>
+              </div>
+            </div>
+            <canvas id="priceChart" width="280" height="120"></canvas>
+          </div>
+
+          <div style="margin-top:6px;">
+            <span class="metric-label">Why is it moving?</span>
+            <ul id="movementReasons" class="reasons-list"></ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3><span class="emoji">🔔</span> Instant alerts</h3>
+          <div id="notifications" class="notifications"></div>
+        </div>
+
+        <div class="card">
+          <h3><span class="emoji">🧾</span> End of day market recap</h3>
+          <div id="dailySummaryBox" class="daily-summary-box">
+            <p style="color:#9ca3af;">Press "Daily summary" above to simulate today’s recap for the market and your portfolio.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const companyInput = document.getElementById("companyInput");
+    const tickerInput = document.getElementById("tickerInput");
+    const priorityInput = document.getElementById("priorityInput");
+    const alertLevelSelect = document.getElementById("alertLevelSelect");
+    const addStockBtn = document.getElementById("addStockBtn");
+    const stocksList = document.getElementById("stocksList");
+
+    const chatBox = document.getElementById("chatBox");
+    const userInput = document.getElementById("userInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const dailySummaryBtn = document.getElementById("dailySummaryBtn");
+
+    const detailCompany = document.getElementById("detailCompany");
+    const detailTicker = document.getElementById("detailTicker");
+    const detailMovement = document.getElementById("detailMovement");
+    const detailLiquidity = document.getElementById("detailLiquidity");
+    const detailLastHigh = document.getElementById("detailLastHigh");
+    const detailLastLow = document.getElementById("detailLastLow");
+    const detailNews = document.getElementById("detailNews");
+    const detailSentimentTags = document.getElementById("detailSentimentTags");
+
+    const movementReasonsList = document.getElementById("movementReasons");
+    const notificationsBox = document.getElementById("notifications");
+    const dailySummaryBox = document.getElementById("dailySummaryBox");
+
+    const priceChartCanvas = document.getElementById("priceChart");
+    const priceChartCtx = priceChartCanvas.getContext("2d");
+
+    const liquidityLevels = ["High", "Medium", "Low"];
+
+    const newsTemplates = [
+      "New financial results released affecting price action.",
+      "Trading activity and liquidity increased compared to the previous session.",
+      "Expansion announcement into a new market segment.",
+      "Updated expectations on upcoming dividends.",
+      "Higher intraday volatility observed in this stock.",
+      "Sector-wide reaction to geopolitical headlines and regional tensions.",
+      "Market digesting recent regulatory announcements affecting this industry."
+    ];
+
+    const eventTemplates = [
+      "Price is now moving {change}% compared to market open.",
+      "Strong buy orders entered the order book recently.",
+      "Lower traded volume during the last 15 minutes.",
+      "Approaching a recent high price area.",
+      "Some profit-taking after a previous rally.",
+      "Market reacting to macro-news about inflation and rates.",
+      "Headline risk from global events (wars, conflicts, or natural disasters) impacting sentiment."
+    ];
+
+    const macroReasonTemplates = [
+      "Reaction to geopolitical events and regional tensions mentioned in today’s news flow.",
+      "Market adjusting to new expectations around interest rates and inflation.",
+      "Sector rotating into safer / more defensive names after risk-off headlines.",
+      "Sentiment driven by social media and financial news coverage on this company.",
+      "Impact from commodity price moves that are tightly linked to this company’s business model."
+    ];
+
+    let trackedStocks = [];
+    let activeStockId = null;
+    let stockIdCounter = 1;
+
+    // For simulated "historic" highs and lows
+    const BIG_MOVE_THRESHOLD = 3; // %
+    const HISTORY_LIMIT = 60; // data points
+
+    function addInitialBotMessage() {
+      addBotMessage(
+        "<strong>أهلًا يالاميره ❤️💚</strong><br>" +
+          "أضيفي أسهم عميلك من اليسار، حددي السهم، وبعدها اسأليني عن حركته، سيولته، تأثير الأخبار والحروب والكوارث عليه، " +
+          "وأنا أقرأ لك الشارت وأشرح لك متى آخر مرة وصل لمثل هذا الارتفاع أو الانخفاض. وفي نهاية اليوم أرسل لك ملخص كامل عن السوق ومحفظتك لو ما تفاعلتِ مع التنبيهات."
+      );
+    }
+
+    function addBotMessage(html) {
+      const msg = document.createElement("div");
+      msg.className = "msg bot";
+      msg.innerHTML = html;
+      chatBox.appendChild(msg);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function addUserMessage(text) {
+      const msg = document.createElement("div");
+      msg.className = "msg user";
+      msg.textContent = text;
+      chatBox.appendChild(msg);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function randomChange() {
+      // Simulate intraday change between -3% and +3%
+      return Math.round((Math.random() * 6 - 3) * 100) / 100;
+    }
+
+    function trendFromChange(v) {
+      if (v > 0.4) return "up";
+      if (v < -0.4) return "down";
+      return "stable";
+    }
+
+    function formatTrend(trend, change) {
+      if (trend === "up") return "Up " + change + "%";
+      if (trend === "down") return "Down " + change + "%";
+      return "Sideways " + change + "%";
+    }
+
+    function trendSentence(trend, change) {
+      if (trend === "up") return "The stock is currently moving up with about " + change + "% increase.";
+      if (trend === "down") return "The stock is currently moving down with about " + change + "% decrease.";
+      return "The stock is trading sideways with a small move of about " + change + "%.";
+    }
+
+    function liquiditySentence(level) {
+      if (level === "High") return "Liquidity is high, trading activity is strong.";
+      if (level === "Medium") return "Liquidity is medium, trading is normal.";
+      return "Liquidity is low, entering and exiting positions may be slower.";
+    }
+
+    function sentimentTagsFromState(stock) {
+      const tags = [];
+
+      if (stock.trend === "up" && stock.change > 1) {
+        tags.push({ type: "good", label: "Strong positive move" });
+      } else if (stock.trend === "down" && stock.change < -1) {
+        tags.push({ type: "bad", label: "Noticeable pressure" });
+      } else {
+        tags.push({ type: "mid", label: "Calm / normal session" });
+      }
+
+      if (stock.liquidity === "High") {
+        tags.push({ type: "good", label: "High liquidity" });
+      } else if (stock.liquidity === "Low") {
+        tags.push({ type: "bad", label: "Low liquidity risk" });
+      } else {
+        tags.push({ type: "mid", label: "Average liquidity" });
+      }
+
+      if (stock.priority) {
+        tags.push({ type: "mid", label: "On your priority watchlist" });
+      }
+
+      return tags;
+    }
+
+    function renderSentimentTags(stock) {
+      detailSentimentTags.innerHTML = "";
+      if (!stock) return;
+      const tags = sentimentTagsFromState(stock);
+      tags.forEach((t) => {
+        const span = document.createElement("span");
+        span.className = "tag " + (t.type === "good" ? "good" : t.type === "bad" ? "bad" : "mid");
+        span.textContent = t.label;
+        detailSentimentTags.appendChild(span);
+      });
+    }
+
+    function renderStocksList() {
+      stocksList.innerHTML = "";
+      if (trackedStocks.length === 0) {
+        const p = document.createElement("p");
+        p.className = "section-caption";
+        p.textContent = "No stocks yet. Add the first one above.";
+        stocksList.appendChild(p);
+        return;
+      }
+      trackedStocks.forEach((stock) => {
+        const item = document.createElement("div");
+        item.className = "stock-item" + (stock.id === activeStockId ? " active" : "");
+        item.onclick = function () {
+          setActiveStock(stock.id);
+        };
+
+        const left = document.createElement("div");
+        left.className = "stock-main";
+        const symbol = document.createElement("div");
+        symbol.className = "stock-symbol";
+        symbol.textContent = stock.ticker || stock.company;
+        const name = document.createElement("div");
+        name.className = "stock-name";
+        name.textContent = stock.company;
+        left.appendChild(symbol);
+        left.appendChild(name);
+
+        const right = document.createElement("div");
+        right.className = "stock-meta";
+        const chip = document.createElement("span");
+        chip.className = "chip " + stock.trend;
+        if (stock.trend === "up") chip.textContent = "↑ " + stock.change + "%";
+        else if (stock.trend === "down") chip.textContent = "↓ " + stock.change + "%";
+        else chip.textContent = "≈ " + stock.change + "%";
+
+        right.appendChild(chip);
+
+        if (stock.priority) {
+          const chipP = document.createElement("span");
+          chipP.className = "chip chip-priority";
+          chipP.textContent = "⭐ Priority";
+          right.appendChild(chipP);
+        }
+
+        item.appendChild(left);
+        item.appendChild(right);
+        stocksList.appendChild(item);
+      });
+    }
+
+    function formatDateTimeShort(dateObj) {
+      return dateObj.toLocaleTimeString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function updateHighLowInfo(stock) {
+      if (!stock || !stock.priceHistory || stock.priceHistory.length === 0) {
+        detailLastHigh.textContent = "-";
+        detailLastLow.textContent = "-";
+        return;
+      }
+
+      let lastHigh = null;
+      let lastLow = null;
+      const now = new Date();
+
+      // We mark "big" highs and lows when change exceeded BIG_MOVE_THRESHOLD
+      stock.eventsHistory = stock.eventsHistory || [];
+
+      // Find most recent big move high/low from recorded events
+      for (let i = stock.eventsHistory.length - 1; i >= 0; i--) {
+        const ev = stock.eventsHistory[i];
+        if (!lastHigh && ev.type === "high") lastHigh = ev;
+        if (!lastLow && ev.type === "low") lastLow = ev;
+        if (lastHigh && lastLow) break;
+      }
+
+      detailLastHigh.textContent = lastHigh
+        ? lastHigh.price.toFixed(2) + " (" + formatDateTimeShort(lastHigh.time) + ")"
+        : "No major high today";
+
+      detailLastLow.textContent = lastLow
+        ? lastLow.price.toFixed(2) + " (" + formatDateTimeShort(lastLow.time) + ")"
+        : "No major low today";
+    }
+
+    function updateDetailsPanel() {
+      if (activeStockId === null) {
+        detailCompany.textContent = "-";
+        detailTicker.textContent = "-";
+        detailMovement.textContent = "-";
+        detailLiquidity.textContent = "-";
+        detailNews.textContent = "-";
+        detailLastHigh.textContent = "-";
+        detailLastLow.textContent = "-";
+        movementReasonsList.innerHTML = "";
+        detailSentimentTags.innerHTML = "";
+        renderChart(null);
+        return;
+      }
+      const stock = trackedStocks.find((s) => s.id === activeStockId);
+      if (!stock) return;
+      detailCompany.textContent = stock.company;
+      detailTicker.textContent = stock.ticker || "-";
+      detailMovement.textContent = formatTrend(stock.trend, stock.change);
+      detailLiquidity.textContent = stock.liquidity;
+      detailNews.textContent = stock.lastNews;
+      updateHighLowInfo(stock);
+      renderSentimentTags(stock);
+      renderMovementReasons(stock);
+      renderChart(stock);
+    }
+
+    function renderMovementReasons(stock) {
+      movementReasonsList.innerHTML = "";
+      if (!stock) return;
+      const reasons = [];
+
+      if (stock.change > 1.5) {
+        reasons.push("Price is having a strong positive session compared to its normal daily range.");
+      } else if (stock.change < -1.5) {
+        reasons.push("Price is under clear pressure versus its usual daily moves.");
+      } else {
+        reasons.push("Movement is within a typical intraday range so far.");
+      }
+
+      // add one macro reason
+      const macro = macroReasonTemplates[Math.floor(Math.random() * macroReasonTemplates.length)];
+      reasons.push(macro);
+
+      // link to news
+      reasons.push("Latest headline: " + stock.lastNews);
+
+      reasons.forEach((r) => {
+        const li = document.createElement("li");
+        li.textContent = r;
+        movementReasonsList.appendChild(li);
+      });
+    }
+
+    function renderChart(stock) {
+      const ctx = priceChartCtx;
+      ctx.clearRect(0, 0, priceChartCanvas.width, priceChartCanvas.height);
+
+      if (!stock || !stock.priceHistory || stock.priceHistory.length < 2) {
+        ctx.fillStyle = "#6b7280";
+        ctx.font = "10px system-ui";
+        ctx.fillText("Chart will appear once there is some price history.", 8, priceChartCanvas.height / 2);
+        return;
+      }
+
+      const history = stock.priceHistory.slice(-HISTORY_LIMIT);
+      const prices = history.map((p) => p.price);
+      const min = Math.min(...prices);
+      const max = Math.max(...prices);
+      const padding = 8;
+
+      const w = priceChartCanvas.width;
+      const h = priceChartCanvas.height;
+
+      const range = max - min || 1;
+      const stepX = (w - padding * 2) / (history.length - 1);
+
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "#22c55e";
+      ctx.beginPath();
+
+      history.forEach((p, i) => {
+        const x = padding + i * stepX;
+        const normalized = (p.price - min) / range;
+        const y = h - padding - normalized * (h - padding * 2);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+
+      ctx.stroke();
+    }
+
+    function setActiveStock(id) {
+      activeStockId = id;
+      renderStocksList();
+      updateDetailsPanel();
+      const stock = trackedStocks.find((s) => s.id === id);
+      if (stock) {
+        const summary =
+          trendSentence(stock.trend, stock.change) +
+          " " +
+          liquiditySentence(stock.liquidity) +
+          " Latest headline: " +
+          stock.lastNews;
+        addBotMessage("Quick summary for <strong>" + stock.company + "</strong>: " + summary);
+      }
+    }
+
+    function handleAddStock() {
+      const name = companyInput.value.trim();
+      let ticker = tickerInput.value.trim();
+      const priority = priorityInput.checked;
+
+      if (!name) return;
+      if (!ticker) ticker = name.slice(0, 4).toUpperCase();
+
+      const change = randomChange();
+      const trend = trendFromChange(change);
+      const liquidity = liquidityLevels[Math.floor(Math.random() * liquidityLevels.length)];
+      const lastNews = newsTemplates[Math.floor(Math.random() * newsTemplates.length)];
+      const basePrice = 100 + Math.random() * 40; // simulate starting price
+
+      const now = new Date();
+      const stock = {
+        id: stockIdCounter++,
+        company: name,
+        ticker: ticker,
+        trend: trend,
+        liquidity: liquidity,
+        change: change,
+        lastNews: lastNews,
+        priority: priority,
+        alertLevel: alertLevelSelect.value,
+        price: basePrice,
+        priceHistory: [{ time: now, price: basePrice }],
+        eventsHistory: [] // store major highs/lows during the day
+      };
+
+      trackedStocks.push(stock);
+      renderStocksList();
+      setActiveStock(stock.id);
+
+      addBotMessage(
+        name +
+          " has been added to your watchlist. I will monitor it and send you important movement, liquidity and media-impact alerts, يالاميره ❤️💚."
+      );
+
+      companyInput.value = "";
+      tickerInput.value = "";
+      priorityInput.checked = false;
+    }
+
+    function addNotification(stock, text, reasonType = "movement") {
+      const card = document.createElement("div");
+      card.className = "notification";
+
+      const title = document.createElement("div");
+      title.className = "notification-title";
+      title.textContent = stock.company;
+
+      const body = document.createElement("div");
+      body.textContent = text;
+
+      const time = document.createElement("div");
+      time.className = "notification-time";
+      const now = new Date();
+      time.textContent = formatDateTimeShort(now);
+
+      card.appendChild(title);
+      card.appendChild(body);
+      card.appendChild(time);
+      notificationsBox.prepend(card);
+
+      const items = notificationsBox.querySelectorAll(".notification");
+      if (items.length > 10) items[items.length - 1].remove();
+
+      let prefix = "🔔 Alert";
+      if (reasonType === "media") prefix = "📰 News alert";
+      if (reasonType === "liquidity") prefix = "💧 Liquidity alert";
+
+      addBotMessage(prefix + " for <strong>" + stock.company + "</strong>: " + text);
+    }
+
+    function shouldAlert(stock, absChange) {
+      const level = stock.alertLevel || "medium";
+      if (level === "high") return absChange >= 0.5;
+      if (level === "medium") return absChange >= 1.2;
+      return absChange >= 2.5;
+    }
+
+    function simulateEvent() {
+      if (trackedStocks.length > 0) {
+        const stock = trackedStocks[Math.floor(Math.random() * trackedStocks.length)];
+        const change = randomChange();
+        const trend = trendFromChange(change);
+        const oldPrice = stock.price || 100;
+        const newPrice = oldPrice * (1 + change / 100);
+        stock.price = newPrice;
+
+        const now = new Date();
+        stock.trend = trend;
+        stock.change = change;
+
+        stock.priceHistory = stock.priceHistory || [];
+        stock.priceHistory.push({ time: now, price: newPrice });
+        if (stock.priceHistory.length > HISTORY_LIMIT) {
+          stock.priceHistory.shift();
+        }
+
+        // record big highs/lows
+        if (Math.abs(change) >= BIG_MOVE_THRESHOLD) {
+          const type = change > 0 ? "high" : "low";
+          stock.eventsHistory = stock.eventsHistory || [];
+          stock.eventsHistory.push({ type, time: now, price: newPrice });
+        }
+
+        if (Math.random() < 0.4) stock.liquidity = liquidityLevels[Math.floor(Math.random() * liquidityLevels.length)];
+        if (Math.random() < 0.3) stock.lastNews = newsTemplates[Math.floor(Math.random() * newsTemplates.length)];
+
+        const txtTemplate = eventTemplates[Math.floor(Math.random() * eventTemplates.length)];
+        const text = txtTemplate.replace("{change}", change);
+
+        const absChange = Math.abs(change);
+        if (shouldAlert(stock, absChange)) {
+          addNotification(stock, text, "movement");
+        }
+
+        // If priority, occasionally simulate a "media impact" alert (war / disaster / virus / etc.)
+        if (stock.priority && Math.random() < 0.25) {
+          const mediaText =
+            "Media / macro impact detected: market reacting to global headlines (wars, disasters, viruses, or political news) affecting sentiment.";
+          addNotification(stock, mediaText, "media");
+        }
+
+        renderStocksList();
+        if (stock.id === activeStockId) {
+          updateDetailsPanel();
+        }
+      }
+      setTimeout(simulateEvent, 15000);
+    }
+
+    function handleUserMessage() {
+      const text = userInput.value.trim();
+      if (!text) return;
+      addUserMessage(text);
+      userInput.value = "";
+
+      if (trackedStocks.length === 0 || activeStockId === null) {
+        addBotMessage(
+          "Please add a stock on the left and select it first. Then I can tell you about its movement, liquidity, media impact and explain the chart for you."
+        );
+        return;
+      }
+
+      const stock = trackedStocks.find((s) => s.id === activeStockId);
+      const lower = text.toLowerCase();
+      let response = "";
+
+      const asksLiquidity = lower.includes("liquidity") || lower.includes("سيوله") || lower.includes("السيولة");
+      const asksStatus =
+        lower.includes("status") ||
+        lower.includes("movement") ||
+        lower.includes("up") ||
+        lower.includes("down") ||
+        lower.includes("انخفض") ||
+        lower.includes("ارتفع") ||
+        lower.includes("الحركه") ||
+        lower.includes("الحركة");
+      const asksNews =
+        lower.includes("news") ||
+        lower.includes("headline") ||
+        lower.includes("خبر") ||
+        lower.includes("أخبار") ||
+        lower.includes("الاخبار");
+      const asksSummary = lower.includes("summary") || lower.includes("overview") || lower.includes("ملخص");
+      const asksChart =
+        lower.includes("chart") ||
+        lower.includes("شارت") ||
+        lower.includes("الرسم") ||
+        lower.includes("price");
+      const asksHighLow =
+        lower.includes("last time") ||
+        lower.includes("آخر مرة") ||
+        lower.includes("متى اخر مره") ||
+        lower.includes("آخر مره") ||
+        lower.includes("last high") ||
+        lower.includes("last low");
+      const asksReason =
+        lower.includes("why") ||
+        lower.includes("ليش") ||
+        lower.includes("سبب") ||
+        lower.includes("explain") ||
+        lower.includes("explanation");
+
+      if (asksLiquidity) {
+        response = liquiditySentence(stock.liquidity);
+      } else if (asksStatus) {
+        response = trendSentence(stock.trend, stock.change);
+      } else if (asksNews) {
+        response =
+          "Latest simulated headline: " +
+          stock.lastNews +
+          " I treat this as a proxy for news, social media and macro-events affecting the name.";
+      } else if (asksHighLow) {
+        updateHighLowInfo(stock);
+        response =
+          "The last major high today was around " +
+          (detailLastHigh.textContent || "-") +
+          ", and the last major low was around " +
+          (detailLastLow.textContent || "-") +
+          ". These levels are based on points where the intraday move exceeded about " +
+          BIG_MOVE_THRESHOLD +
+          "%.";
+      } else if (asksChart) {
+        response =
+          "I’m showing you a simulated intraday chart on the right. The line tracks price from the start of the session; " +
+          "bigger slopes reflect stronger buying or selling. You can ask me again: “When was the last time it reached this level?” for specific context.";
+      } else if (asksReason) {
+        renderMovementReasons(stock);
+        response =
+          "I’m combining price movement, liquidity and simulated macro / media factors to explain the move. " +
+          "On the right, you’ll see bullet points summarizing the most likely drivers, including geopolitical / media impact when relevant.";
+      } else if (asksSummary) {
+        response =
+          trendSentence(stock.trend, stock.change) +
+          " " +
+          liquiditySentence(stock.liquidity) +
+          " Latest headline: " +
+          stock.lastNews;
+      } else if (lower.includes("daily summary") || lower.includes("end of day")) {
+        response = generateDailySummary(true);
+      } else {
+        response =
+          "Here is a quick view: " +
+          trendSentence(stock.trend, stock.change) +
+          " " +
+          liquiditySentence(stock.liquidity) +
+          " You can also ask me: why is it moving, how the chart looks, or when was the last time it reached this level.";
+      }
+
+      addBotMessage("<div class='msg-title'>" + stock.company + "</div>" + "<div>" + response + "</div>");
+    }
+
+    function generateDailySummary(addToChat = false) {
+      if (trackedStocks.length === 0) {
+        const text = "No stocks are being tracked yet, so there is no daily recap to show.";
+        dailySummaryBox.innerHTML = "<p>" + text + "</p>";
+        if (addToChat) addBotMessage(text);
+        return text;
+      }
+
+      const lines = [];
+      const now = new Date();
+      lines.push(
+        "<p><strong>Simulated end-of-day recap – " +
+          now.toLocaleDateString("en-GB") +
+          "</strong></p>"
+      );
+
+      let bestGainer = null;
+      let worstLoser = null;
+
+      trackedStocks.forEach((s) => {
+        if (!bestGainer || s.change > bestGainer.change) bestGainer = s;
+        if (!worstLoser || s.change < worstLoser.change) worstLoser = s;
+      });
+
+      lines.push("<p><strong>Portfolio overview</strong></p>");
+      trackedStocks.forEach((s) => {
+        lines.push(
+          "<p>" +
+            s.company +
+            " (" +
+            s.ticker +
+            "): " +
+            formatTrend(s.trend, s.change) +
+            " – " +
+            liquiditySentence(s.liquidity) +
+            "</p>"
+        );
+      });
+
+      if (bestGainer || worstLoser) {
+        lines.push("<p><strong>Key movers</strong></p>");
+        if (bestGainer) {
+          lines.push(
+            "<p>⭐ Strongest performer: " +
+              bestGainer.company +
+              " with about " +
+              bestGainer.change +
+              "% move.</p>"
+          );
+        }
+        if (worstLoser) {
+          lines.push(
+            "<p>⚠ Weakest performer: " +
+              worstLoser.company +
+              " with about " +
+              worstLoser.change +
+              "% move.</p>"
+          );
+        }
+      }
+
+      // macro angle (simulated)
+      const macro = macroReasonTemplates[Math.floor(Math.random() * macroReasonTemplates.length)];
+      lines.push("<p><strong>Market context</strong></p>");
+      lines.push("<p>" + macro + "</p>");
+      lines.push(
+        "<p>This is a simulated view. Inside a real banking app, this section would be generated from live market data, " +
+          "news feeds, and your client’s actual positions even if you didn’t respond to alerts during the day.</p>"
+      );
+
+      dailySummaryBox.innerHTML = lines.join("");
+      const plain = lines.join(" ");
+      if (addToChat) {
+        addBotMessage("Here is your simulated end-of-day summary, يالاميره ❤️💚:<br>" + lines.join(""));
+      }
+      return plain;
+    }
+
+    addStockBtn.addEventListener("click", handleAddStock);
+    userInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handleUserMessage();
+      }
+    });
+    sendBtn.addEventListener("click", handleUserMessage);
+    dailySummaryBtn.addEventListener("click", () => generateDailySummary(true));
+
+    addInitialBotMessage();
+    simulateEvent();
+  </script>
+</body>
+</html>
+2
